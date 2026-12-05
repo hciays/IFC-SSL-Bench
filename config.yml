@@ -1,0 +1,150 @@
+# -----------------------
+#   Paths
+# -----------------------
+
+# set paths to output and datasets directories. relative to where the run script is started from.
+# directory where the logs and checkpoints should be stored (e.g., project root)
+out_dir: "."  # path to save results
+# path to root dataset directories (all datasets should be in the same directoy) (e.g., project root/datasets)
+data_dir: ""
+# -----------------------
+#   Hyperparams
+# -----------------------
+
+test:
+    batch_size: 32
+    max_epochs: 2
+    # nr_samples: 300
+
+max_epochs: 200
+batch_size: 128
+
+# -----------------------
+
+Supervised:
+    lr: 5.0e-5
+
+SimCLR:
+    lr: [0.85, 1e-4]  # batch norm vs. layer norm (i.e., resnet vs. convnext/vit)
+    temperature: 0.5
+    weight_decay: [1e-6, 0.1]
+
+MoCoV2:
+    lr: [0.015, 3e-4]
+    temperature: 0.2
+    momentum: [0.999, 0.999]
+    memory_bank: 65536
+    weight_decay: [1e-4, 0.1]
+
+MoCoV3:
+    lr: [0.15, 7e-5]
+    temperature: 1.0
+    momentum: [0.99, 0.99]
+    weight_decay: [1.5e-6, 0.1]
+
+BYOL:
+    lr: [0.1, 3e-4]
+    momentum: [0.996, 0.996]
+    weight_decay: [1.5e-6, 0.1]
+
+BarlowTwins:
+    lr: [0.1, 3e-4]
+    weight_decay: [1.5e-6, 0.1]
+
+VICReg:
+    lr: [0.4, 3e-4]
+    weight_decay: [1e-6, 0.1]
+
+DINO:
+    lr: [2.5e-4, 2.5e-4]
+    bottleneck: 256
+    momentum: [0.996, 0.996]
+    weight_decay: [0.04, 0.04]
+
+DINOv2:
+    lr: [null, 2.5e-4]
+    bottleneck: 256
+    momentum: [0.992, 0.992]
+    weight_decay: [0.04, 0.04]
+
+
+# -----------------------
+#   Datasets
+# -----------------------
+
+BloodMNIST:
+    img_size: 224  # 28, 64, 128, 224
+    nr_chs: 3
+    channels: [0, 1, 2]
+    z-score:
+        none:
+            mean: [0.7943, 0.6597, 0.6962]
+            std: [0.2156, 0.2416, 0.1179]
+
+RBC_Dataset:
+    data_dir: "." # path to RBC dataset directory with folders "labeled" and "unlabeled"
+    csv_path: "." # path to RBC dataset metadata csv file
+    img_size: 224
+    nr_chs: 3
+    channels: [Ch1, Ch9, Ch12]
+    channels-unlabeled: [0, 2, 3]
+    extension: .ome.tif
+    z-score:
+        none:
+            mean: [154.1981, 154.5939, 3.6049]
+            std: [35.2127, 30.6978, 9.3644]
+    z-score-unlabeled:
+        none:
+            mean: [791.5958251953125, 49.397918701171875, 790.6089477539062, 72.01348114013672] # BF1, UNK, BF2, DF2
+            std: [76.41342163085938, 3.238337993621826, 64.43339538574219, 166.5142822265625] # BF1, UNK, BF2, DF2
+
+
+Immuno_Synapses:
+    data_dir: "." # path to Immuno_Synapses dataset directory
+    csv_path: "." # path to Immuno_Synapses dataset metadata csv file
+    img_size: 224
+    nr_chs: 8
+    channels: [0, 3, 4, 5, 6]
+    extension: .h5
+    experiments: []
+    donors: []
+    z-score:
+        none:
+            mean: [801.9078, 18.2322, 68.5544, 70.8534, 78.1023, 71.2593, 39.9978, 44.2094]
+            std: [34.2035, 63.3527,  64.0262, 139.9694, 117.1720, 82.8727, 6.3033, 58.7325]
+
+# -----------------------
+#   Image Augmentations
+# -----------------------
+
+transform:
+    # ---- sizes -----------------------------------------------------------
+    global_size: 224
+    local_size: 96
+
+    # ---- geometry --------------------------------------------------------
+    hf_prob: 0.5
+    vf_prob: 0.5
+    ra_degrees: 180.0
+    ra_trans: [0.15, 0.15]
+    ra_shear: [0.0, 0.0]
+
+    # ---- crop scales (area fractions) ------------------------------------
+    rrc_scale:               [0.30, 1.00]   # SimCLR, MoCo, BYOL, BT, VICReg
+    global_rrc_scale:        [0.40, 1.00]   # DINO globals
+    local_rrc_scale:         [0.15, 0.40]   # DINO locals
+    dinov2_global_rrc_scale: [0.32, 1.00]
+    dinov2_local_rrc_scale:  [0.15, 0.32]
+
+    # ---- blur ------------------------------------------------------------
+    gb_sigmas: [0.1, 2.0]
+    gb_prob_symmetric: 0.5            # SimCLR, MoCo v2, MoCo v3
+    gb_prob_asymmetric: [1.0, 0.1]    # BYOL, Barlow Twins, VICReg - view 0, view 1
+    gb_prob_dino: [1.0, 0.1, 0.5]     # DINO - global 0, global 1, locals
+
+    # ---- additive noise --------------------------------------------------
+    gn_prob: 0.2
+    gn_sigma: 0.2
+
+    # ---- multi-crop ------------------------------------------------------
+    local_views: 6                    
